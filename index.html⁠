@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>معلومات حول ذكاء اصطناعي بين يديك</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        /* خلفية العلامة الكبيرة جداً 2s3 */
+        .bg-watermark::before {
+            content: "2s3";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 35vw;
+            font-weight: 900;
+            color: rgba(59, 130, 246, 0.05);
+            z-index: 0;
+            pointer-events: none;
+            user-select: none;
+        }
+        .typing-cursor::after {
+            content: '█';
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .shake {
+            animation: shake 0.55s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-6px, -3px) rotate(-1.5deg); }
+            30% { transform: translate(6px, 2px) rotate(1.5deg); }
+            45% { transform: translate(-5px, 3px) rotate(-1deg); }
+            60% { transform: translate(5px, -2px) rotate(1deg); }
+            75% { transform: translate(-3px, 1px) rotate(-0.5deg); }
+        }
+
+        /* قالب الطوب الواقعي بدون كتابة */
+        .real-brick {
+            width: 148px;
+            height: 36px;
+            border-radius: 5px;
+            background:
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(0,0,0,0.08) 0px,
+                    rgba(0,0,0,0.08) 2px,
+                    transparent 2px,
+                    transparent 37px
+                ),
+                linear-gradient(180deg, #dc4c3e 0%, #b83327 55%, #8c2118 100%);
+            border: 1px solid #6b150e;
+            box-shadow:
+                inset 0 2px 3px rgba(255, 210, 195, 0.45),
+                inset 0 -3px 4px rgba(45, 8, 5, 0.65),
+                0 4px 8px rgba(0, 0, 0, 0.45);
+            position: relative;
+            flex-shrink: 0;
+        }
+        .real-brick::before {
+            content: "";
+            position: absolute;
+            top: 4px;
+            left: 8px;
+            right: 8px;
+            height: 5px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        @keyframes brickDrop {
+            0% {
+                opacity: 0;
+                transform: translateY(-90px) scale(0.92);
+            }
+            70% {
+                opacity: 1;
+                transform: translateY(4px) scale(1.02);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .brick-drop-anim {
+            animation: brickDrop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* سقوط القنبلة نحو الجدار */
+        @keyframes bombDrop {
+            0% {
+                top: -60px;
+                transform: translateX(-50%) scale(0.85) rotate(-15deg);
+                opacity: 1;
+            }
+            80% {
+                top: calc(100% - 54px);
+                transform: translateX(-50%) scale(1.1) rotate(20deg);
+                opacity: 1;
+            }
+            100% {
+                top: calc(100% - 46px);
+                transform: translateX(-50%) scale(1.6) rotate(35deg);
+                opacity: 0;
+            }
+        }
+        .bomb-falling {
+            position: absolute;
+            left: 50%;
+            z-index: 30;
+            font-size: 2.2rem;
+            pointer-events: none;
+            animation: bombDrop 0.55s ease-in forwards;
+        }
+
+        /* ومضة الانفجار */
+        @keyframes blastFlash {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+            35% { opacity: 1; transform: translate(-50%, -50%) scale(1.35); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); }
+        }
+        .blast-wave {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 150px;
+            height: 150px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(254,240,138,0.95) 0%, rgba(239,68,68,0.75) 45%, rgba(239,68,68,0) 75%);
+            pointer-events: none;
+            z-index: 25;
+            animation: blastFlash 0.65s ease-out forwards;
+        }
+
+        /* تطاير وتكسر الطوب عند الانفجار */
+        @keyframes brickShatter {
+            0% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx, 80px), var(--ty, -90px)) rotate(var(--rot, 140deg)) scale(0.45);
+                opacity: 0;
+            }
+        }
+        .brick-shatter {
+            animation: brickShatter 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* شظايا الانفجار */
+        @keyframes sparkFly {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--sx, 60px), var(--sy, -60px)) scale(0.2);
+                opacity: 0;
+            }
+        }
+        .explosion-spark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: 28;
+            animation: sparkFly 0.65s ease-out forwards;
+        }
+
+        /* القائمة الجانبية */
+        .sidebar-drawer {
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen relative overflow-x-hidden bg-watermark flex flex-col">
+
+    <!-- غلاف القائمة الجانبية -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-40"></div>
+
+    <!-- القائمة الجانبية (تحتوي على العناصر التي كانت في الأعلى) -->
+    <aside id="sidebar-drawer" class="sidebar-drawer fixed top-0 right-0 h-full w-72 sm:w-80 bg-slate-900/98 border-l border-slate-800 z-50 p-5 flex flex-col justify-between shadow-2xl translate-x-full">
+        <div class="space-y-5 overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-bold text-sm">AI</div>
+                    <span class="font-bold text-sm text-blue-300" id="sidebar-heading">القائمة والخصائص</span>
+                </div>
+                <button onclick="toggleSidebar(false)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm transition">✕</button>
+            </div>
+
+            <!-- شارة الترحيب والنبذة -->
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                <span id="welcome-badge" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-blue-900/40 border border-blue-700/50 text-blue-300 rounded-full">
+                    مرحباً بك في منصة المعرفة الذكية • مشروع 2s3
+                </span>
+                <p id="sidebar-welcome-desc" class="text-xs text-slate-300 leading-relaxed">
+                    منصة تفاعلية لاستكشاف مفاهيم الذكاء الاصطناعي، مقارنة النماذج الحديثة، وتجربة الألعاب التعليمية.
+                </p>
+            </div>
+
+            <!-- أزرار التنقل واللغة -->
+            <div class="space-y-2">
+                <p class="text-[11px] font-bold text-slate-400 px-1" id="sidebar-nav-label">التنقل واللغة</p>
+
+                <button id="nav-chat-btn" onclick="switchView('chat'); toggleSidebar(false);" class="w-full px-3.5 py-2.5 text-xs font-bold bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 rounded-xl border border-blue-500/40 transition flex items-center justify-between">
+                    <span>💬 الشات التفاعلي</span>
+                    <span>←</span>
+                </button>
+
+                <button onclick="switchView('about-ai'); toggleSidebar(false);" id="nav-about-btn" class="w-full px-3.5 py-2.5 text-xs font-bold bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 rounded-xl border border-indigo-500/40 transition flex items-center justify-between">
+                    <span>💡 دليل نماذج AI</span>
+                    <span>←</span>
+                </button>
+
+                <button id="nav-game-btn" onclick="switchView('game'); toggleSidebar(false);" class="w-full px-3.5 py-2.5 text-xs font-bold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 rounded-xl border border-emerald-500/40 transition flex items-center justify-between">
+                    <span>🎮 لعبة بناء الجدار</span>
+                    <span>←</span>
+                </button>
+
+                <button id="lang-btn" onclick="toggleLanguage()" class="w-full px-3.5 py-2.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-xl border border-slate-700 transition flex items-center justify-between">
+                    <span id="lang-label-text">🌐 تغيير اللغة إلى: Français</span>
+                    <span>⇄</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 text-[11px] text-slate-500 text-center">
+            2s3 • علوم تجريبية (قسم 3)
+        </div>
+    </aside>
+
+    <!-- شريط التنقل العلوي المختصر (مع الحفاظ على زر اختيار النموذج) -->
+    <header class="relative z-10 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md px-3 sm:px-6 py-2.5 flex justify-between items-center shadow-lg gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="toggleSidebar(true)" aria-label="فتح القائمة" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base text-slate-200 transition shrink-0">
+                ☰
+            </button>
+            <h1 class="text-xs sm:text-sm font-bold truncate bg-gradient-to-r from-blue-400 to-indigo-300 bg-clip-text text-transparent" id="site-title">
+                معلومات حول ذكاء اصطناعي بين يديك
+            </h1>
+        </div>
+
+        <!-- اختيار النموذج (محافظ عليه كما هو) -->
+        <div class="flex items-center bg-slate-950 border border-slate-800 rounded-lg p-1 shrink-0">
+            <span class="text-[11px] sm:text-xs text-slate-400 px-1.5 font-semibold" id="model-label">النموذج:</span>
+            <select id="model-select" class="bg-transparent text-[11px] sm:text-xs text-blue-400 font-bold focus:outline-none cursor-pointer">
+                <option value="model1" class="bg-slate-900">aris-abdellah-AI1.0.1</option>
+                <option value="model2" class="bg-slate-900">arid-Abdellah-AI1.0.5</option>
+            </select>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي (يمتد لملء كامل الشاشة) -->
+    <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto p-2.5 sm:p-4 flex flex-col">
+
+        <!-- قسم الشات بملء الصفحة -->
+        <div id="chat-view" class="flex-1 flex flex-col min-h-[calc(100vh-110px)] space-y-3">
+            <!-- صندوق الشات التفاعلي بكامل الارتفاع المتاح -->
+            <div id="chat-container" class="flex-1 space-y-4 overflow-y-auto p-3 sm:p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
+                <div class="flex items-start space-x-3 space-x-reverse">
+                    <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold shrink-0">AI</div>
+                    <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl max-w-2xl text-xs sm:text-sm leading-relaxed text-slate-200 shadow-inner">
+                        <p id="initial-greeting">مرحباً! أنا نموذج الذكاء الاصطناعي المطور ضمن مشروع علوم تجريبية (قسم 3). اسحب الشريط أدناه لتصفح الأسئلة وابدأ محادثتنا:</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- مكان عرض الفيديو التوضيحي (للنموذج الثاني فقط إذا وجد) -->
+            <div id="video-container" class="hidden w-full bg-slate-900/90 border border-blue-500/40 rounded-xl p-3 flex flex-col items-center">
+                <span class="text-xs text-blue-400 font-bold mb-2" id="video-caption">📹 فيديو توضيحي للسؤال (النموذج الثاني):</span>
+                <video id="question-video" controls class="w-full max-w-md rounded-lg max-h-48 bg-black">
+                    متصفحك لا يدعم عرض الفيديو. تأكد من وضع ملف الفيديو بالاسم المناسب.
+                </video>
+                <span id="video-filename-hint" class="hidden"></span>
+            </div>
+
+            <!-- شريط رسائل سفلي بعرض الشاشة وبسمك رفيع مع إمكانية السحب -->
+            <div class="pt-2 border-t border-slate-800/80 shrink-0">
+                <p id="suggestions-title" class="text-[11px] font-semibold text-slate-400 mb-1.5">اسحب يميناً ويساراً لاختيار سؤال:</p>
+                <div id="questions-slider" class="flex gap-2.5 overflow-x-auto pb-1.5 scrollbar-thin scrollbar-thumb-blue-600 scrollbar-track-slate-900" style="height: 44px; align-items: center;">
+                    <!-- سيتم تعبئتها ديناميكياً عبر الجافاسكريبت -->
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحة الألعاب (بناء الجدار بطوب حقيقي بدون كتابة + سقوط قنبلة وتكسر) -->
+        <div id="game-view" class="hidden flex-1 flex flex-col items-center justify-center space-y-4 py-3">
+            <div class="text-center">
+                <h2 id="game-heading" class="text-lg sm:text-2xl font-bold text-blue-400 mb-1">لعبة بناء جدار الذكاء الاصطناعي السليم 🧱</h2>
+                <p id="game-desc" class="text-xs text-slate-400 max-w-md">انقر على قطع الطوب الإيجابية لبناء الجدار الآمن. تجنب الأخطار والسلوكيات السلبية لتفادي انفجار القنبلة وانهيار الجدار!</p>
+            </div>
+
+            <!-- لوحة الجدار الذي يتم بناؤه -->
+            <div class="relative w-full max-w-md bg-slate-900/85 border border-slate-800 rounded-2xl p-4 min-h-[210px] flex flex-col-reverse items-center justify-start gap-1.5 overflow-hidden shadow-inner" id="wall-container">
+                <div id="wall-base" class="w-full border-t-2 border-slate-700 pt-1.5 text-[11px] text-slate-500 font-semibold text-center">أساس الجدار (فارغ حالياً)</div>
+            </div>
+
+            <!-- رسالة التغذية الراجعة -->
+            <div id="game-feedback" class="text-xs min-h-[20px] font-semibold text-center text-amber-400 px-2"></div>
+
+            <!-- مكعبات الطوب المتاحة -->
+            <div class="w-full max-w-2xl">
+                <p class="text-xs text-slate-400 mb-2 text-center" id="bricks-label">اختر قطعة مناسبة لإضافتها للجدار (أو تجنب القنابل):</p>
+                <div id="bricks-pool" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <!-- تتعبى بالجافاسكريبت -->
+                </div>
+            </div>
+
+            <button onclick="resetGame()" id="reset-game-btn" class="px-4 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition">
+                إعادة المحاولة 🔄
+            </button>
+        </div>
+
+        <!-- صفحة دليل نماذج الذكاء الاصطناعي الحقيقية (بحث + تصنيف شامل) -->
+        <div id="about-ai-view" class="hidden flex-1 flex flex-col space-y-4 py-3">
+            <div class="text-center space-y-1">
+                <h2 id="models-guide-title" class="text-lg sm:text-xl font-bold text-indigo-400">💡 دليل نماذج الذكاء الاصطناعي الحقيقية</h2>
+                <p id="models-guide-subtitle" class="text-xs text-slate-400">ابحث حسب المهمة (صور، فيديو، بحث شامل، معلومات، برمجة) أو اختر تصنيفاً لاستعراض النماذج:</p>
+            </div>
+
+            <!-- شريط البحث وأزرار التصنيف -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 space-y-3">
+                <div class="relative">
+                    <input
+                        type="text"
+                        id="model-search-input"
+                        oninput="renderModelsCatalog()"
+                        placeholder="ابحث عن نموذج أو استخدام: توليد صور، فيديو، بحث شامل، معلومات، برمجة..."
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none transition"
+                    >
+                </div>
+
+                <div id="category-filters" class="flex flex-wrap gap-1.5">
+                    <button data-cat="all" onclick="setModelCategory('all')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">الكل</button>
+                    <button data-cat="info" onclick="setModelCategory('info')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">💬 معلومات ومحادثة</button>
+                    <button data-cat="image" onclick="setModelCategory('image')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">🎨 توليد الصور</button>
+                    <button data-cat="video" onclick="setModelCategory('video')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">🎬 صناعة الفيديو</button>
+                    <button data-cat="search" onclick="setModelCategory('search')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">🔎 بحث شامل</button>
+                    <button data-cat="code-audio" onclick="setModelCategory('code-audio')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">💻 برمجة وصوت</button>
+                </div>
+            </div>
+
+            <!-- قائمة بطاقات النماذج -->
+            <div id="models-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 overflow-y-auto max-h-[58vh] p-1">
+                <!-- تُعبأ ديناميكياً -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="relative z-10 border-t border-slate-900 py-2 text-center text-[11px] text-slate-500">
+        مشروع مدرسي - السنة الثانية ثانوي (شعبة علوم تجريبية، قسم 3) • إشراف الأستاذة شويا & من صونع و تطوير الطالب عريس عبد الله
+    </footer>
+
+    <!-- منطق الجافاسكريبت وتخزين البيانات -->
+    <script>
+        let currentLang = 'ar';
+        let currentModel = 'model1';
+        let currentView = 'chat';
+        let selectedCategory = 'all';
+        let isGameLocked = false;
+
+        const videoFiles = [
+            "ai-basics.mp4",
+            "how-ai-learns.mp4",
+            "ai-consciousness.mp4",
+            "ai-benefits.mp4",
+            "ai-jobs.mp4",
+            "ai-risks.mp4",
+            "ai-future.mp4"
+        ];
+
+        // قائمة النماذج الحقيقية المصنفة والقابلة للبحث
+        const realAiModels = [
+            {
+                name: "ChatGPT (GPT-4o / o3)",
+                maker: "OpenAI",
+                cat: "info",
+                tagAr: "معلومات ومحادثة",
+                tagFr: "Info & Chat",
+                descAr: "نموذج محادثة وتحليل معلومات واسع للإجابة عن الأسئلة، الشرح، الكتابة، وحل المسائل.",
+                descFr: "Modèle polyvalent pour répondre aux questions, expliquer, rédiger et analyser.",
+                keywords: "معلومات محادثة نصوص ذكاء اصطناعي سؤال جواب chatgpt openai"
+            },
+            {
+                name: "Gemini",
+                maker: "Google",
+                cat: "info",
+                tagAr: "معلومات متعددة الوسائط",
+                tagFr: "Info Multimodale",
+                descAr: "نموذج من Google يفهم النصوص والصور والصوت والفيديو ويقدم شروحات ومعلومات منظمة.",
+                descFr: "Modèle de Google comprenant texte, images, audio et vidéo pour l'information.",
+                keywords: "معلومات google gemini بحث شرح نصوص صور"
+            },
+            {
+                name: "Claude",
+                maker: "Anthropic",
+                cat: "info",
+                tagAr: "تحليل ومعلومات دقيقة",
+                tagFr: "Analyse & Rédaction",
+                descAr: "معروف بدقة الصياغة، تلخيص النصوص الطويلة، والتحليل المنطقي والبرمجي.",
+                descFr: "Réputé pour la rédaction claire, le résumé de longs textes et l'analyse.",
+                keywords: "معلومات تلخيص تحليل كتابة claude anthropic"
+            },
+            {
+                name: "Midjourney",
+                maker: "Midjourney Inc.",
+                cat: "image",
+                tagAr: "توليد الصور",
+                tagFr: "Génération d'images",
+                descAr: "من أشهر نماذج تحويل الوصف النصي إلى لوحات فنية وصور عالية التفاصيل والجمالية.",
+                descFr: "Référence pour transformer des descriptions textuelles en images artistiques détaillées.",
+                keywords: "صور توليد صور رسم تصميم فن midjourney image"
+            },
+            {
+                name: "DALL-E 3 & FLUX",
+                maker: "OpenAI / Black Forest Labs",
+                cat: "image",
+                tagAr: "توليد الصور",
+                tagFr: "Génération d'images",
+                descAr: "نماذج متقدمة لتوليد الصور من الكلمات بدقة عالية في التفاصيل والنصوص داخل الصورة.",
+                descFr: "Modèles avancés de création d'images fidèles aux descriptions et détails.",
+                keywords: "صور توليد صور dall-e flux رسم تصميم"
+            },
+            {
+                name: "Sora",
+                maker: "OpenAI",
+                cat: "video",
+                tagAr: "صناعة الفيديو",
+                tagFr: "Création vidéo",
+                descAr: "نموذج لتوليد مقاطع فيديو واقعية أو إبداعية انطلاقاً من وصف نصي أو صورة.",
+                descFr: "Génère des séquences vidéo réalistes ou créatives à partir de texte ou d'image.",
+                keywords: "فيديو صناعة فيديو مونتاج مشهد sora video"
+            },
+            {
+                name: "Veo & Runway Gen-3",
+                maker: "Google / Runway",
+                cat: "video",
+                tagAr: "صناعة الفيديو",
+                tagFr: "Création vidéo",
+                descAr: "نماذج متخصصة في إنتاج وتحريك الفيديوهات عالية الدقة والتحكم في الحركة والمشاهد.",
+                descFr: "Outils avancés pour produire et animer des vidéos avec contrôle du mouvement.",
+                keywords: "فيديو صناعة فيديو حركة veo runway kling video"
+            },
+            {
+                name: "Perplexity AI",
+                maker: "Perplexity",
+                cat: "search",
+                tagAr: "بحث شامل ومصادر",
+                tagFr: "Recherche approfondie",
+                descAr: "محرك إجابات وبحث شامل يجمع المعلومات من الويب ويعرض الروابط والمصادر الموثقة.",
+                descFr: "Moteur de recherche approfondie qui synthétise des réponses avec sources citées.",
+                keywords: "بحث شامل مصادر ويب معلومات دقيقة perplexity search"
+            },
+            {
+                name: "Deep Research / SearchGPT",
+                maker: "Research & Search Tools",
+                cat: "search",
+                tagAr: "بحث شامل",
+                tagFr: "Recherche complète",
+                descAr: "أدوات بحث متعمق تقرأ عدة مصادر وتُعد تقريراً شاملاً ومنظماً حول موضوع محدد.",
+                descFr: "Outils d'investigation qui croisent plusieurs sources pour produire une synthèse complète.",
+                keywords: "بحث شامل تقارير مصادر استقصاء معلومات search"
+            },
+            {
+                name: "GitHub Copilot & Cursor",
+                maker: "GitHub / Cursor",
+                cat: "code-audio",
+                tagAr: "البرمجة والأكواد",
+                tagFr: "Code & Développement",
+                descAr: "مساعدات ذكية لكتابة الأكواد، اكتشاف الأخطاء، وبناء المواقع والتطبيقات بسرعة.",
+                descFr: "Assistants de programmation pour écrire du code, corriger des bugs et créer des apps.",
+                keywords: "برمجة كود اكواد موقع تطبيق copilot cursor"
+            },
+            {
+                name: "ElevenLabs & Suno",
+                maker: "ElevenLabs / Suno",
+                cat: "code-audio",
+                tagAr: "الصوت والموسيقى",
+                tagFr: "Audio & Musique",
+                descAr: "نماذج متخصصة في تحويل النص إلى تعليق صوتي واقعي وتوليد المقاطع الصوتية والموسيقية.",
+                descFr: "Modèles de synthèse vocale réaliste et de création de pistes audio et musicales.",
+                keywords: "صوت تعليق صوتي موسيقى audio voice elevenlabs suno"
+            }
+        ];
+
+        // محتوى الأسئلة للنموذجين واللغتين
+        const data = {
+            model1: {
+                ar: [
+                    { q: "1. ما هو الذكاء الاصطناعي ببساطة؟", a: "الذكاء الاصطناعي ببساطة هو قدرة أنظمة الكمبيوتر والبرمجيات على محاكاة الذكاء البشري لأداء مهام تتطلب عادةً تفكيراً بشرياً، مثل التعلم، الاستنتاج، وحل المشكلات." },
+                    { q: "2. كيف يتعلم الذكاء الاصطناعي؟", a: "يعتمد على تقنيات مثل 'التعلم الآلي' (Machine Learning) و'التعلم العميق' (Deep Learning) عبر تحليل مليارات الأمثلة والبيانات." },
+                    { q: "3. هل الذكاء الاصطناعي واعٍ أو يشعر؟", a: "قطعاً لا. الذكاء الاصطناعي ليس لديه وعي ولا شعور؛ ما يظهر كتعاطف هو مجرد خوارزميات رياضية دقيقة." },
+                    { q: "4. ما هي أبرز إيجابيات وفوائد الذكاء الاصطناعي؟", a: "أتمتة المهام الروتينية، تسريع الأبحاث الطبية، وتحليل كميات ضخمة من البيانات في ثوانٍ معدودة." },
+                    { q: "5. هل سيسرق الذكاء الاصطناعي وظائف البشر؟", a: "سيغير شكل سوق العمل بإلغاء المهام المتكررة وخلق وظائف تكنولوجية جديدة مبتكرة." },
+                    { q: "6. ما هي مخاطر الذكاء الاصطناعي؟", a: "انتشار الأخبار المزيفة والتزييف العميق (Deepfakes)، انتهاك الخصوصية، والتحيز الخوارزمي." },
+                    { q: "7. إلى أين نحن ذاهبون؟", a: "نحو مستقبل يندمج فيه الذكاء الاصطناعي بعمق مع ضرورة وجود قوانين دولية صارمة لتنظيمه." },
+                    { q: "8. من أنا وما هي قصتي؟", a: "أنا نموذج تم تصميمي ضمن مشروع مدرسي لطلبة السنة الثانية ثانوي (شعبة علوم تجريبية، قسم 3) بجهود التلميذ عريس عبد الله وإشراف الأستاذة شويا." }
+                ],
+                fr: [
+                    { q: "1. Qu'est-ce que l'IA ?", a: "La capacité des systèmes informatiques à simuler l'intelligence humaine pour accomplir des tâches complexes." },
+                    { q: "2. Comment l'IA apprend-elle ?", a: "Via le Machine Learning et Deep Learning en analysant des milliards de données." },
+                    { q: "3. L'IA est-elle consciente ?", a: "Absolument pas. Ce qui ressemble à de l'empathie n'est que des calculs." },
+                    { q: "4. Quels sont les avantages ?", a: "Automatisation, recherche médicale accélérée et analyse de données massives." },
+                    { q: "5. Va-t-elle voler les emplois ?", a: "Elle transforme le marché en créant de nouveaux rôles technologiques." },
+                    { q: "6. Quels sont les risques ?", a: "Faux contenus, deepfakes, violations de la vie privée et biais." },
+                    { q: "7. Où allons-nous ?", a: "Vers une intégration profonde nécessitant des réglementations strictes." },
+                    { q: "8. Qui suis-je ?", a: "Modèle de projet scolaire (2ème AS Sciences Expérimentales, classe 3) par Aris Abdellah." }
+                ]
+            },
+            model2: {
+                ar: [
+                    { q: "1. ما هو الذكاء الاصطناعي ببساطة؟", a: "هو تقنية برمجية تقلد العقل البشري لأداء مهام كالتحليل واتخاذ القرارات بسرعة." },
+                    { q: "2. كيف يتعلم الذكاء الاصطناعي؟", a: "عبر تغذيته بالبيانات ورصد الأنماط المتكررة واستنتاج الإجابات." },
+                    { q: "3. هل الذكاء الاصطناعي واعٍ أو يشعر؟", a: "أبدًا، ليس لديه أي وعي أو أحاسيس مطلقة." },
+                    { q: "4. ما هي أبرز إيجابيات وفوائد الذكاء الاصطناعي؟", a: "يسهل حياتنا عبر أتمتة الأعمال وتقديم حلول ذكية في التعليم والعمل." },
+                    { q: "5. هل سيسرق الذكاء الاصطناعي وظائف البشر؟", a: "سيطورها ويخلق وظائف جديدة تتطلب مهارات متقدمة." },
+                    { q: "6. ما هي مخاطر الذكاء الاصطناعي؟", a: "الأخبار المضللة والتزييف العميق وانتهاك الخصوصية وأمن المعلومات." },
+                    { q: "7. إلى أين نحن ذاهبون؟", a: "نحو مستقبل تندمج فيه التكنولوجيا في كل تفاصيل الحياة اليومية." },
+                    { q: "8. من أنا وما هي قصتي؟", a: "أنا نموذج ضمن مشروع مدرسي (قسم 3 علوم تجريبية) لتطوير الذكاء الاصطناعي بقلم عريس عبد الله." }
+                ],
+                fr: [
+                    { q: "1. Définition simple", a: "Technologie logicielle imitant l'esprit humain pour analyser rapidement." },
+                    { q: "2. Apprentissage", a: "Basé sur les données et la détection de schémas récurrents." },
+                    { q: "3. Conscience", a: "Absence totale de conscience ou de sentiments." },
+                    { q: "4. Avantages", a: "Automatisation et solutions innovantes pour l'éducation." },
+                    { q: "5. Emplois", a: "Transformation et création de rôles de supervision." },
+                    { q: "6. Risques", a: "Désinformation, deepfakes et cybermenaces." },
+                    { q: "7. Avenir", a: "Intégration totale dans la vie quotidienne." },
+                    { q: "8. Histoire", a: "Projet de classe 3 Sciences Expérimentales par Aris Abdellah." }
+                ]
+            }
+        };
+
+        const chatContainer = document.getElementById('chat-container');
+        const questionsSlider = document.getElementById('questions-slider');
+        const langLabelText = document.getElementById('lang-label-text');
+        const siteTitle = document.getElementById('site-title');
+        const modelSelect = document.getElementById('model-select');
+        const chatView = document.getElementById('chat-view');
+        const gameView = document.getElementById('game-view');
+        const aboutAiView = document.getElementById('about-ai-view');
+        const videoContainer = document.getElementById('video-container');
+        const questionVideo = document.getElementById('question-video');
+        const videoFilenameHint = document.getElementById('video-filename-hint');
+        const sidebarDrawer = document.getElementById('sidebar-drawer');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+        function toggleSidebar(open) {
+            if (open) {
+                sidebarBackdrop.classList.remove('hidden');
+                sidebarDrawer.classList.remove('translate-x-full');
+            } else {
+                sidebarBackdrop.classList.add('hidden');
+                sidebarDrawer.classList.add('translate-x-full');
+            }
+        }
+
+        modelSelect.addEventListener('change', (e) => {
+            currentModel = e.target.value;
+            renderQuestions();
+        });
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'fr' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+            langLabelText.textContent = currentLang === 'ar' ? '🌐 تغيير اللغة إلى: Français' : '🌐 Changer la langue : العربية';
+            siteTitle.textContent = currentLang === 'ar' ? 'معلومات حول ذكاء اصطناعي بين يديك' : 'Informations sur l\'IA à portée de main';
+            document.getElementById('model-label').textContent = currentLang === 'ar' ? 'النموذج:' : 'Modèle :';
+            document.getElementById('sidebar-heading').textContent = currentLang === 'ar' ? 'القائمة والخصائص' : 'Menu & Options';
+            document.getElementById('welcome-badge').textContent = currentLang === 'ar' ? 'مرحباً بك في منصة المعرفة الذكية • مشروع 2s3' : 'Bienvenue sur la plateforme IA • Projet 2s3';
+            document.getElementById('sidebar-welcome-desc').textContent = currentLang === 'ar'
+                ? 'منصة تفاعلية لاستكشاف مفاهيم الذكاء الاصطناعي، مقارنة النماذج الحديثة، وتجربة الألعاب التعليمية.'
+                : 'Plateforme interactive pour explorer l\'IA, comparer les modèles modernes et jouer.';
+            document.getElementById('sidebar-nav-label').textContent = currentLang === 'ar' ? 'التنقل واللغة' : 'Navigation & Langue';
+            document.getElementById('nav-chat-btn').firstElementChild.textContent = currentLang === 'ar' ? '💬 الشات التفاعلي' : '💬 Chat Interactif';
+            document.getElementById('nav-about-btn').firstElementChild.textContent = currentLang === 'ar' ? '💡 دليل نماذج AI' : '💡 Guide Modèles AI';
+            document.getElementById('nav-game-btn').firstElementChild.textContent = currentLang === 'ar' ? '🎮 لعبة بناء الجدار' : '🎮 Jeu du Mur IA';
+
+            document.getElementById('initial-greeting').textContent = currentLang === 'ar'
+                ? 'مرحباً! أنا نموذج الذكاء الاصطناعي المطور ضمن مشروع علوم تجريبية (قسم 3). اسحب الشريط أدناه لتصفح الأسئلة وابدأ محادثتنا:'
+                : 'Bonjour ! Je suis le modèle IA développé dans le cadre d\'un projet (classe 3). Faites glisser le ruban :';
+            document.getElementById('suggestions-title').textContent = currentLang === 'ar' ? 'اسحب يميناً ويساراً لاختيار سؤال:' : 'Faites glisser pour choisir une question :';
+            document.getElementById('game-heading').textContent = currentLang === 'ar' ? 'لعبة بناء جدار الذكاء الاصطناعي السليم 🧱' : 'Jeu de construction du mur de l\'IA 🧱';
+            document.getElementById('game-desc').textContent = currentLang === 'ar'
+                ? 'انقر على قطع الطوب الإيجابية لبناء الجدار الآمن. تجنب الأخطار والسلوكيات السلبية لتفادي انفجار القنبلة وانهيار الجدار!'
+                : 'Cliquez sur les briques positives pour bâtir le mur et évitez les pièges explosifs !';
+            document.getElementById('bricks-label').textContent = currentLang === 'ar' ? 'اختر قطعة مناسبة لإضافتها للجدار (أو تجنب القنابل):' : 'Choisissez une brique à ajouter (ou évitez les bombes) :';
+            document.getElementById('reset-game-btn').textContent = currentLang === 'ar' ? 'إعادة المحاولة 🔄' : 'Réessayer 🔄';
+
+            document.getElementById('models-guide-title').textContent = currentLang === 'ar' ? '💡 دليل نماذج الذكاء الاصطناعي الحقيقية' : '💡 Guide des Modèles IA Réels';
+            document.getElementById('models-guide-subtitle').textContent = currentLang === 'ar'
+                ? 'ابحث حسب المهمة (صور، فيديو، بحث شامل، معلومات، برمجة) أو اختر تصنيفاً لاستعراض النماذج:'
+                : 'Recherchez par usage (images, vidéo, recherche, info, code) ou filtrez par catégorie :';
+            document.getElementById('model-search-input').placeholder = currentLang === 'ar'
+                ? 'ابحث عن نموذج أو استخدام: توليد صور، فيديو، بحث شامل، معلومات، برمجة...'
+                : 'Rechercher un modèle ou usage : images, vidéo, recherche, info, code...';
+
+            renderQuestions();
+            initGameBricks();
+            renderModelsCatalog();
+        }
+
+        function switchView(view) {
+            currentView = view;
+            chatView.classList.add('hidden');
+            gameView.classList.add('hidden');
+            aboutAiView.classList.add('hidden');
+
+            if (view === 'game') {
+                gameView.classList.remove('hidden');
+                initGameBricks();
+            } else if (view === 'about-ai') {
+                aboutAiView.classList.remove('hidden');
+                renderModelsCatalog();
+            } else {
+                chatView.classList.remove('hidden');
+            }
+        }
+
+        function renderQuestions() {
+            questionsSlider.innerHTML = '';
+            const list = data[currentModel][currentLang];
+            list.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.className = "whitespace-nowrap px-3 py-1.5 text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg transition text-slate-300 font-medium flex items-center gap-1.5 shrink-0 shadow-sm";
+                btn.innerHTML = `<span>${item.q}</span> <span class="text-blue-400">➔</span>`;
+                btn.onclick = () => askQuestion(item.q, item.a, index);
+                questionsSlider.appendChild(btn);
+            });
+        }
+
+        function askQuestion(questionText, answerText, index) {
+            if (currentModel === 'model2' && index < 7) {
+                videoContainer.classList.remove('hidden');
+                const vName = videoFiles[index];
+                questionVideo.src = vName;
+                videoFilenameHint.textContent = "";
+            } else {
+                videoContainer.classList.add('hidden');
+            }
+
+            const userMsgDiv = document.createElement('div');
+            userMsgDiv.className = "flex items-start space-x-3 space-x-reverse justify-end";
+            userMsgDiv.innerHTML = `
+                <div class="bg-blue-600/20 border border-blue-500/30 p-2.5 rounded-2xl max-w-xl text-xs sm:text-sm text-slate-100">${questionText}</div>
+                <div class="w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center text-[10px] font-bold shrink-0">${currentLang === 'ar' ? 'أنت' : 'Vous'}</div>
+            `;
+            chatContainer.appendChild(userMsgDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            setTimeout(() => {
+                const aiMsgDiv = document.createElement('div');
+                aiMsgDiv.className = "flex items-start space-x-3 space-x-reverse";
+                aiMsgDiv.innerHTML = `
+                    <div class="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-[10px] font-bold shrink-0">AI</div>
+                    <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl max-w-2xl text-xs sm:text-sm leading-relaxed text-slate-200 shadow-inner">
+                        <p class="typing-text typing-cursor"></p>
+                    </div>
+                `;
+                chatContainer.appendChild(aiMsgDiv);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+
+                const textParagraph = aiMsgDiv.querySelector('.typing-text');
+                let charIndex = 0;
+
+                function typeWriter() {
+                    if (charIndex < answerText.length) {
+                        textParagraph.textContent += answerText.charAt(charIndex);
+                        charIndex++;
+                        chatContainer.scrollTop = chatContainer.scrollHeight;
+                        setTimeout(typeWriter, 14);
+                    } else {
+                        textParagraph.classList.remove('typing-cursor');
+                    }
+                }
+                typeWriter();
+            }, 400);
+        }
+
+        // عرض وتصفية كتالوج النماذج الحقيقية
+        function setModelCategory(cat) {
+            selectedCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                const isActive = btn.dataset.cat === cat;
+                btn.className = isActive
+                    ? "cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition shadow-sm"
+                    : "cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition";
+            });
+            renderModelsCatalog();
+        }
+
+        function renderModelsCatalog() {
+            const grid = document.getElementById('models-catalog-grid');
+            const query = (document.getElementById('model-search-input').value || '').trim().toLowerCase();
+
+            const filtered = realAiModels.filter(m => {
+                const catMatch = selectedCategory === 'all' || m.cat === selectedCategory;
+                const textBlob = `${m.name} ${m.maker} ${m.tagAr} ${m.tagFr} ${m.descAr} ${m.descFr} ${m.keywords}`.toLowerCase();
+                const searchMatch = !query || textBlob.includes(query);
+                return catMatch && searchMatch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">${currentLang === 'ar' ? 'لا توجد نماذج مطابقة لبحثك، جرّب كلمة أخرى.' : 'Aucun modèle trouvé pour cette recherche.'}</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(m => `
+                <div class="bg-slate-900/95 border border-slate-800 hover:border-indigo-500/50 rounded-2xl p-4 flex flex-col justify-between gap-2.5 transition shadow-sm">
+                    <div class="space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <h3 class="text-sm font-bold text-white leading-snug">${m.name}</h3>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 shrink-0">
+                                ${currentLang === 'ar' ? m.tagAr : m.tagFr}
+                            </span>
+                        </div>
+                        <p class="text-[11px] font-semibold text-blue-400">${m.maker}</p>
+                        <p class="text-xs text-slate-300 leading-relaxed">${currentLang === 'ar' ? m.descAr : m.descFr}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // إعداد لعبة بناء الجدار (طوب حقيقي بدون كتابة + قنبلة وتكسر)
+        const bricksData = {
+            ar: [
+                { text: "التحقق من صحة البيانات والمعلومات", positive: true, tip: "سلوك إيجابي يضمن دقة وموثوقية الذكاء الاصطناعي." },
+                { text: "نشر الأخبار المزيفة والتزييف العميق (Deepfakes)", positive: false, tip: "عمل سلبي خطير! سقطت القنبلة وفجّرت الجدار بالكامل!" },
+                { text: "احترام الخصوصية وحماية بيانات الأفراد", positive: true, tip: "أساس أخلاقي رئيسي لاستخدام التقنية بأمان." },
+                { text: "سرقة الملكية الفكرية وانتهاك حقوق المبدعين", positive: false, tip: "سلوك سلبي مدمر! انفجرت القنبلة وتكسر الجدار!" },
+                { text: "الشفافية الكاملة وتوضيح دور الذكاء الاصطناعي", positive: true, tip: "يبني الثقة والموثوقية بين المستخدمين والتقنية." },
+                { text: "الاعتماد الأعمى وتجاهل التدقيق البشري", positive: false, tip: "خطأ فادح تسبب في سقوط القنبلة وتحطم الطوب!" },
+                { text: "توظيف الذكاء الاصطناعي في خدمة التعليم والبحث العلمي", positive: true, tip: "استخدام بنّاء يدعم التعلّم والابتكار." },
+                { text: "إدخال بيانات سرية أو كلمات مرور في نماذج غير موثوقة", positive: false, tip: "خطر أمني كبير! انفجرت القنبلة ودمرت الجدار!" },
+                { text: "مراجعة مخرجات الذكاء الاصطناعي قبل نشرها أو اعتمادها", positive: true, tip: "خطوة ذكية لتفادي الأخطاء والهلوسات." },
+                { text: "تضليل الرأي العام بصور أو أصوات مفبركة", positive: false, tip: "سلوك ضار تسبب في سقوط القنبلة وتكسر الطوب!" },
+                { text: "تقليل التحيز في البيانات وضمان العدالة الخوارزمية", positive: true, tip: "يعزز الإنصاف والموضوعية في النتائج." },
+                { text: "الاستغناء الكامل عن التفكير النقدي والإبداعي للإنسان", positive: false, tip: "فخ خطير أدى إلى انفجار القنبلة وانهيار الجدار!" },
+                { text: "استخدام الأدوات الذكية لتسريع الإنجاز مع الحفاظ على الأمانة العلمية", positive: true, tip: "توازن ممتاز بين الكفاءة والنزاهة." },
+                { text: "اختراق الأنظمة أو إساءة استخدام الأتمتة", positive: false, tip: "انتهاك خطير فجّر القنبلة وحطّم الجدار!" }
+            ],
+            fr: [
+                { text: "Vérifier la validité des informations", positive: true, tip: "Comportement positif garantissant la fiabilité." },
+                { text: "Diffuser des fausses infos (Deepfakes)", positive: false, tip: "Action négative ! La bombe a explosé et brisé le mur !" },
+                { text: "Respecter la vie privée des utilisateurs", positive: true, tip: "Principe éthique fondamental." },
+                { text: "Voler la propriété intellectuelle", positive: false, tip: "Violation ! La bombe a fait éclater les briques." },
+                { text: "Transparence sur l'utilisation de l'IA", positive: true, tip: "Renforce la confiance." },
+                { text: "Dépendance aveugle sans vérification", positive: false, tip: "Erreur critique ! Explosion et bris du mur." },
+                { text: "Utiliser l'IA pour soutenir l'éducation et la science", positive: true, tip: "Usage constructif au service du savoir." },
+                { text: "Partager des mots de passe ou données sensibles", positive: false, tip: "Risque de sécurité ! La bombe a explosé." },
+                { text: "Contrôler les réponses de l'IA avant publication", positive: true, tip: "Bonne pratique pour éviter les erreurs." },
+                { text: "Manipuler l'opinion avec des voix ou images truquées", positive: false, tip: "Comportement dangereux ! Explosion du mur." },
+                { text: "Réduire les biais pour plus d'équité algorithmique", positive: true, tip: "Favorise des résultats plus justes." },
+                { text: "Abandonner l'esprit critique humain face aux machines", positive: false, tip: "Piège dangereux qui a fait exploser la bombe !" },
+                { text: "Allier rapidité de l'IA et intégrité académique", positive: true, tip: "Équilibre sain entre efficacité et éthique." },
+                { text: "Détourner l'automatisation à des fins nuisibles", positive: false, tip: "Abus grave qui a brisé le mur !" }
+            ]
+        };
+
+        let wallLayers = 0;
+
+        function resetBaseHtml() {
+            return '<div id="wall-base" class="w-full border-t-2 border-slate-700 pt-1.5 text-[11px] text-slate-500 font-semibold text-center">' +
+                (currentLang === 'ar' ? 'أساس الجدار (فارغ حالياً)' : 'Base du mur (vide)') +
+                '</div>';
+        }
+
+        function initGameBricks() {
+            isGameLocked = false;
+            const pool = document.getElementById('bricks-pool');
+            const wallContainer = document.getElementById('wall-container');
+            pool.innerHTML = '';
+            wallLayers = 0;
+            wallContainer.classList.remove('shake');
+            wallContainer.innerHTML = resetBaseHtml();
+            document.getElementById('game-feedback').textContent = '';
+
+            const currentBricks = [...bricksData[currentLang]].sort(() => Math.random() - 0.5);
+
+            currentBricks.forEach(brick => {
+                const btn = document.createElement('button');
+                btn.className = "p-3 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs text-slate-300 font-medium text-right transition flex items-center justify-between shadow-sm";
+                btn.innerHTML = `<span>${brick.positive ? '🧱' : '💣'} ${brick.text}</span> <span class="text-blue-400 text-xs shrink-0 mr-2">${brick.positive ? (currentLang === 'ar' ? 'للبناء ➔' : 'Ajouter ➔') : (currentLang === 'ar' ? 'تحذير ➔' : 'Piège ➔')}</span>`;
+                btn.onclick = () => handleBrickClick(brick, btn);
+                pool.appendChild(btn);
+            });
+        }
+
+        function triggerBombAndShatter(wallContainer) {
+            isGameLocked = true;
+
+            // 1. إسقاط القنبلة من الأعلى نحو الجدار
+            const bombEl = document.createElement('div');
+            bombEl.className = 'bomb-falling';
+            bombEl.textContent = '💣';
+            wallContainer.appendChild(bombEl);
+
+            // 2. لحظة اصطدام القنبلة وانفجارها وتكسر الطوب
+            setTimeout(() => {
+                bombEl.remove();
+                wallContainer.classList.add('shake');
+
+                // ومضة الانفجار
+                const blastEl = document.createElement('div');
+                blastEl.className = 'blast-wave';
+                wallContainer.appendChild(blastEl);
+
+                // شظايا الانفجار
+                for (let i = 0; i < 14; i++) {
+                    const spark = document.createElement('span');
+                    spark.className = 'explosion-spark';
+                    const angle = (Math.PI * 2 * i) / 14;
+                    const dist = 55 + Math.random() * 65;
+                    spark.style.setProperty('--sx', `${Math.cos(angle) * dist}px`);
+                    spark.style.setProperty('--sy', `${Math.sin(angle) * dist}px`);
+                    spark.style.background = i % 2 === 0 ? '#facc15' : '#ef4444';
+                    wallContainer.appendChild(spark);
+                }
+
+                // تطاير وتكسر كل قالب طوب موجود داخل الجدار
+                const bricks = wallContainer.querySelectorAll('.real-brick');
+                bricks.forEach((brick, idx) => {
+                    const dir = idx % 2 === 0 ? 1 : -1;
+                    const tx = dir * (65 + Math.random() * 95);
+                    const ty = -45 - Math.random() * 110;
+                    const rot = dir * (110 + Math.random() * 180);
+                    brick.style.setProperty('--tx', `${tx}px`);
+                    brick.style.setProperty('--ty', `${ty}px`);
+                    brick.style.setProperty('--rot', `${rot}deg`);
+                    brick.classList.remove('brick-drop-anim');
+                    brick.classList.add('brick-shatter');
+                });
+            }, 480);
+
+            // 3. إعادة تهيئة الجدار بعد انتهاء التكسر
+            setTimeout(() => {
+                wallContainer.classList.remove('shake');
+                wallContainer.innerHTML = '<div id="wall-base" class="w-full border-t-2 border-red-900/60 pt-1.5 text-[11px] text-red-400 font-semibold text-center">' +
+                    (currentLang === 'ar' ? '💥 انفجرت القنبلة وتكسر الجدار! أعد المحاولة' : '💥 Bombe explosée et mur brisé ! Réessayez') +
+                    '</div>';
+                wallLayers = 0;
+                initGameBricks();
+            }, 1350);
+        }
+
+        function handleBrickClick(brick, btnElement) {
+            if (isGameLocked) return;
+
+            const wallContainer = document.getElementById('wall-container');
+            const feedback = document.getElementById('game-feedback');
+
+            if (brick.positive) {
+                // إضافة قالب طوب واقعي فوق الجدار بدون أي كتابة عليه
+                const brickDiv = document.createElement('div');
+                brickDiv.className = "real-brick brick-drop-anim";
+                if (wallLayers % 2 === 1) {
+                    brickDiv.style.marginRight = "14px";
+                }
+                wallContainer.appendChild(brickDiv);
+
+                btnElement.remove();
+                wallLayers++;
+                feedback.textContent = currentLang === 'ar' ? `🧱 ${brick.tip}` : `🧱 ${brick.tip}`;
+                feedback.className = "text-xs min-h-[20px] font-semibold text-center text-emerald-400 px-2";
+
+                if (wallLayers >= 3) {
+                    feedback.textContent = currentLang === 'ar'
+                        ? '🎉 ممتاز! لقد بنيت جداراً آمناً ومتماسكاً للذكاء الاصطناعي!'
+                        : '🎉 Bravo ! Vous avez construit un mur IA solide et sécurisé !';
+                }
+            } else {
+                feedback.textContent = `💣 ${brick.tip}`;
+                feedback.className = "text-xs min-h-[20px] font-semibold text-center text-red-400 px-2";
+                triggerBombAndShatter(wallContainer);
+            }
+        }
+
+        function resetGame() {
+            initGameBricks();
+        }
+
+        // التهيئة الأولية
+        renderQuestions();
+        renderModelsCatalog();
+    </script>
+</body>
+</html>
